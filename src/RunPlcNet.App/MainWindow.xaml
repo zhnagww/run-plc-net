@@ -1,0 +1,374 @@
+﻿<Window x:Class="RunPlcNet.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RunPlcNet.App"
+        mc:Ignorable="d"
+        Title="RunPlcNet" Height="520" Width="920">
+    <Grid Margin="12">
+        <TabControl>
+            <TabItem Header="PLC管理">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border BorderThickness="1" BorderBrush="#DDDDDD" Padding="10" CornerRadius="6">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="IP" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox x:Name="IpText" Width="200" Margin="0,0,14,0" />
+
+                                <TextBlock Text="端口" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBox x:Name="PortText" Width="90" Text="502" Margin="0,0,14,0" />
+
+                                <Button x:Name="AddBtn" Content="新增PLC" Width="90" Margin="0,0,8,0" Click="AddBtn_Click" />
+                                <Button x:Name="DeleteBtn" Content="删除" Width="70" Margin="0,0,8,0" Click="DeleteBtn_Click" />
+                                <Button x:Name="RefreshBtn" Content="刷新" Width="70" Click="RefreshBtn_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="StatusText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#666666" />
+                        </DockPanel>
+                    </Border>
+
+                    <DataGrid
+                        Grid.Row="1"
+                        Margin="0,12,0,0"
+                        x:Name="PlcGrid"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True"
+                        SelectionMode="Single"
+                        SelectionUnit="FullRow"
+                        ItemsSource="{Binding PlcInfos}"
+                    >
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80" />
+                            <DataGridTextColumn Header="IP地址" Binding="{Binding IpAddr}" Width="*" />
+                            <DataGridTextColumn Header="端口" Binding="{Binding PortNo}" Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="点位管理">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border BorderThickness="1" BorderBrush="#DDDDDD" Padding="10" CornerRadius="6">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="PLC" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox x:Name="PlcSelect" Width="280" SelectionChanged="PlcSelect_SelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock>
+                                                <TextBlock.Text>
+                                                    <MultiBinding StringFormat="{}{0}:{1}">
+                                                        <Binding Path="IpAddr" />
+                                                        <Binding Path="PortNo" />
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Button x:Name="AddrRefreshBtn" Content="刷新" Width="70" Margin="12,0,0,0" Click="AddrRefreshBtn_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="AddrStatusText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#666666" />
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" BorderThickness="1" BorderBrush="#DDDDDD" Padding="10" CornerRadius="6" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="offset" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="AddrOffsetText" Width="100" Margin="0,0,14,0" />
+
+                            <TextBlock Text="名称" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBox x:Name="AddrNameText" Width="300" Margin="0,0,14,0" />
+
+                            <TextBlock Text="类型" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <ComboBox x:Name="AddrTypeCombo" Width="120" SelectedIndex="0" Margin="0,0,14,0">
+                                <ComboBoxItem Content="写入(1)" Tag="1" />
+                                <ComboBoxItem Content="读取(2)" Tag="2" />
+                            </ComboBox>
+
+                            <Button x:Name="AddrAddBtn" Content="新增点位" Width="90" Margin="0,0,8,0" Click="AddrAddBtn_Click" />
+                            <Button x:Name="AddrDeleteBtn" Content="删除" Width="70" Click="AddrDeleteBtn_Click" />
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid
+                        Grid.Row="2"
+                        Margin="0,10,0,0"
+                        x:Name="AddrGrid"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True"
+                        SelectionMode="Single"
+                        SelectionUnit="FullRow"
+                        ItemsSource="{Binding PlcAddrs}"
+                    >
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="80" />
+                            <DataGridTextColumn Header="offset" Binding="{Binding PlcNo}" Width="120" />
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*" />
+                            <DataGridTemplateColumn Header="类型" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="未知" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Type}" Value="1">
+                                                            <Setter Property="Text" Value="写入" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Type}" Value="2">
+                                                            <Setter Property="Text" Value="读取" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="操作" Width="160">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button Content="读" Width="60" Margin="0,0,8,0" Click="AddrReadBtn_Click" />
+                                            <Button Content="写" Width="60" Click="AddrWriteBtn_Click" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="组合调试">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="240" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border BorderThickness="1" BorderBrush="#DDDDDD" Padding="10" CornerRadius="6">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="组合" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox x:Name="RunSelect" Width="280" SelectionChanged="RunSelect_SelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Button x:Name="RunRefreshBtn" Content="刷新" Width="70" Margin="12,0,0,0" Click="RunRefreshBtn_Click" />
+
+                                <Button x:Name="RunAddBtn" Content="新增组合" Width="90" Margin="8,0,0,0" Click="RunAddBtn_Click" />
+                                <Button x:Name="RunDeleteBtn" Content="删除组合" Width="90" Margin="8,0,0,0" Click="RunDeleteBtn_Click" />
+
+                                <TextBlock Text="循环" VerticalAlignment="Center" Margin="18,0,6,0" />
+                                <TextBox x:Name="RunLoopCountText" Width="40" Text="1" Margin="0,0,14,0" />
+
+                                <Button x:Name="RunStartBtn" Content="开始" Width="70" Margin="0,0,8,0" Click="RunStartBtn_Click" />
+                                <Button x:Name="RunStopBtn" Content="停止" Width="70" IsEnabled="False" Click="RunStopBtn_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="RunStatusText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#666666" />
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" BorderThickness="1" BorderBrush="#DDDDDD" Padding="10" CornerRadius="6" Margin="0,10,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="PLC" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox x:Name="RunDetailPlcSelect" Width="200" Margin="0,0,14,0" SelectionChanged="RunDetailPlcSelect_SelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock>
+                                                <Run Text="{Binding IpAddr}" />
+                                                <Run Text=":" />
+                                                <Run Text="{Binding PortNo}" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <TextBlock Text="点位" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox x:Name="RunDetailAddrSelect" Width="260" DisplayMemberPath="Display" Margin="0,0,14,0" />
+
+                                <Button x:Name="RunDetailAddBtn" Content="添加明细" Width="90" Margin="0,0,8,0" Click="RunDetailAddBtn_Click" />
+                                <Button x:Name="RunDetailDeleteBtn" Content="删除明细" Width="90" Margin="0,0,8,0" Click="RunDetailDeleteBtn_Click" />
+                                <Button x:Name="RunDetailSaveBtn" Content="保存明细" Width="90" Click="RunDetailSaveBtn_Click" />
+                            </StackPanel>
+
+                            <DataGrid
+                                Grid.Row="1"
+                                Margin="0,10,0,0"
+                                x:Name="RunDetailGrid"
+                                AutoGenerateColumns="False"
+                                IsReadOnly="False"
+                                CanUserAddRows="False"
+                                SelectionMode="Single"
+                                SelectionUnit="FullRow"
+                                ItemsSource="{Binding RunDetails}"
+                            >
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="排序" Binding="{Binding SortNo}" Width="40" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="点位" Binding="{Binding Offset}" Width="70" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="名称" Binding="{Binding AddrName}" Width="*" IsReadOnly="True" />
+                                    <DataGridTextColumn Header="IP" Binding="{Binding PlcEndpoint}" Width="140" IsReadOnly="True" />
+                                    <DataGridTemplateColumn Header="类型" Width="70" IsReadOnly="True">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock HorizontalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="未知" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding AddrType}" Value="1">
+                                                                    <Setter Property="Text" Value="写入" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding AddrType}" Value="2">
+                                                                    <Setter Property="Text" Value="读取" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="操作值" Binding="{Binding PlcValue}" Width="60" />
+                                    <DataGridTextColumn Header="超时(s)" Binding="{Binding TimeOutSecond}" Width="60" />
+                                    <DataGridTemplateColumn Header="操作" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button Content="上移" Width="50" Margin="0,0,6,0" Click="RunDetailMoveUpBtn_Click" />
+                                                    <Button Content="下移" Width="50" Click="RunDetailMoveDownBtn_Click" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <TextBox
+                        Grid.Row="2"
+                        Margin="0,10,0,0"
+                        x:Name="RunLogText"
+                        IsReadOnly="True"
+                        TextWrapping="Wrap"
+                        VerticalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Auto"
+                        AcceptsReturn="True"
+                    />
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="实时读取">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border BorderThickness="1" BorderBrush="#DDDDDD" Padding="10" CornerRadius="6">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                                <TextBlock Text="PLC" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <ComboBox x:Name="RealtimePlcSelect" Width="200" Margin="0,0,14,0" SelectionChanged="RealtimePlcSelect_SelectionChanged">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock>
+                                                <Run Text="{Binding IpAddr}" />
+                                                <Run Text=":" />
+                                                <Run Text="{Binding PortNo}" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+
+                                <Button x:Name="RealtimeStartBtn" Content="开始读取" Width="90" Margin="0,0,8,0" Click="RealtimeStartBtn_Click" />
+                                <Button x:Name="RealtimeStopBtn" Content="停止读取" Width="90" IsEnabled="False" Click="RealtimeStopBtn_Click" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="RealtimeStatusText" DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="#666666" />
+                        </DockPanel>
+                    </Border>
+
+                    <DataGrid
+                        Grid.Row="1"
+                        Margin="0,10,0,0"
+                        x:Name="RealtimeGrid"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True"
+                        SelectionMode="Single"
+                        SelectionUnit="FullRow"
+                        ItemsSource="{Binding RealtimeRows}"
+                    >
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="点位" Binding="{Binding Offset}" Width="70" />
+                            <DataGridTextColumn Header="实时值" Binding="{Binding RealTimeValueText}" Width="80">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="Black" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                <Setter Property="Foreground" Value="Red" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="*" />
+                            <DataGridTextColumn Header="IP" Binding="{Binding PlcEndpoint}" Width="140" />
+                            <DataGridTemplateColumn Header="类型" Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock HorizontalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="未知" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding AddrType}" Value="1">
+                                                            <Setter Property="Text" Value="写入" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding AddrType}" Value="2">
+                                                            <Setter Property="Text" Value="读取" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
